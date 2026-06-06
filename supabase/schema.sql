@@ -7,8 +7,11 @@ create table if not exists organizations (
   id uuid primary key default gen_random_uuid(),
   name text not null,
   invite_code text unique not null default substr(md5(random()::text), 1, 6),
+  whatsapp_group_id text,
   created_at timestamptz default now()
 );
+
+alter table organizations add column if not exists whatsapp_group_id text;
 
 create table if not exists members (
   id uuid primary key default gen_random_uuid(),
@@ -16,9 +19,13 @@ create table if not exists members (
   user_id uuid,
   name text not null,
   email text,
+  whatsapp_id text,
   role text not null default 'member' check (role in ('admin', 'member')),
   created_at timestamptz default now()
 );
+
+alter table members add column if not exists whatsapp_id text;
+create index if not exists members_org_whatsapp_idx on members(org_id, whatsapp_id);
 
 create table if not exists tasks (
   id uuid primary key default gen_random_uuid(),
@@ -51,12 +58,14 @@ create table if not exists reminders (
 
 create index if not exists reminders_org_due_idx on reminders(org_id, due_date);
 
-create table if not exists trello_connections (
+create table if not exists integrations (
   id uuid primary key default gen_random_uuid(),
   org_id uuid not null references organizations(id) on delete cascade,
-  api_key text,
-  token text,
-  connected_at timestamptz default now()
+  provider text not null check (provider in ('trello', 'asana', 'slack', 'whatsapp')),
+  credentials jsonb not null default '{}'::jsonb,
+  metadata jsonb not null default '{}'::jsonb,
+  connected_at timestamptz default now(),
+  unique (org_id, provider)
 );
 
 -- ============================================================================

@@ -11,8 +11,11 @@
   "dependencies": {
     "@ai-sdk/google": "^3.0.80",
     "@ai-sdk/react": "^3.0.199",
+    "@chat-adapter/state-memory": "^4.30.0",
+    "@chat-adapter/whatsapp": "^4.30.0",
     "@supabase/supabase-js": "^2.107.0",
     "ai": "^6.0.197",
+    "chat": "^4.30.0",
     "class-variance-authority": "^0.7.1",
     "clsx": "^2.1.1",
     "lucide-react": "^1.17.0",

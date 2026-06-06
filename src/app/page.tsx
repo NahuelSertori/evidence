@@ -17,13 +17,21 @@ export default function Home() {
           </p>
         </header>
 
-        <Link
-          href="/chat"
-          className="self-start inline-flex items-center gap-2 h-14 px-6 rounded-full bg-emerald-600 text-white text-base font-semibold active:bg-emerald-700 shadow-sm"
-        >
-          Abrir el chat
-          <ArrowRight className="size-5" />
-        </Link>
+        <div className="flex flex-col sm:flex-row gap-3">
+          <Link
+            href="/chat"
+            className="inline-flex items-center justify-center gap-2 h-14 px-6 rounded-full bg-emerald-600 text-white text-base font-semibold active:bg-emerald-700 shadow-sm"
+          >
+            Probar el chat web
+            <ArrowRight className="size-5" />
+          </Link>
+          <Link
+            href="/admin"
+            className="inline-flex items-center justify-center gap-2 h-14 px-6 rounded-full border border-zinc-300 dark:border-zinc-700 text-base font-semibold text-zinc-800 dark:text-zinc-200"
+          >
+            Configurar WhatsApp
+          </Link>
+        </div>
 
         <div className="grid sm:grid-cols-3 gap-3 pt-6">
           <Feature

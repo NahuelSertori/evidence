@@ -43,9 +43,6 @@ export function ChatInterface() {
     <div className="flex flex-col h-dvh bg-zinc-50 dark:bg-black">
       <header className="px-4 py-3 border-b border-zinc-200 dark:border-zinc-800 bg-white dark:bg-zinc-950">
         <div className="max-w-2xl mx-auto flex items-center gap-2">
-          <div className="size-8 rounded-lg bg-emerald-600 text-white flex items-center justify-center font-bold">
-            PM
-          </div>
           <div className="flex-1 min-w-0">
             <p className="text-sm font-semibold leading-tight">Evidence PM</p>
             <p className="text-xs text-zinc-500 leading-tight">
