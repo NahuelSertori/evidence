@@ -20,6 +20,19 @@ export async function listIntegrations(): Promise<Integration[]> {
   return (data ?? []) as Integration[];
 }
 
+export async function getIntegration(
+  provider: Provider,
+): Promise<Integration | null> {
+  const { data, error } = await getSupabase()
+    .from("integrations")
+    .select("*")
+    .eq("org_id", DEMO_ORG_ID)
+    .eq("provider", provider)
+    .maybeSingle();
+  if (error) throw error;
+  return data as Integration | null;
+}
+
 export async function upsertIntegration(
   provider: Provider,
   credentials: Record<string, string>,

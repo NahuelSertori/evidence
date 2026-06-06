@@ -15,6 +15,7 @@ import {
 } from "@/lib/db/members";
 import { createReminder } from "@/lib/db/reminders";
 import { summaryToWhatsAppText } from "@/lib/whatsapp/share";
+import { trelloTools } from "./trello-tools";
 
 const isoDate = z
   .string()
@@ -173,6 +174,8 @@ export const pmTools = {
       return { ok: true as const, summary, whatsapp_text };
     },
   }),
+
+  ...trelloTools,
 };
 
 export type PmTools = typeof pmTools;

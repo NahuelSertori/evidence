@@ -15,6 +15,7 @@ export interface CredentialField {
   placeholder?: string;
   type?: "text" | "password";
   helper?: string;
+  required?: boolean;
 }
 
 interface Props {
@@ -25,6 +26,7 @@ interface Props {
   fields: CredentialField[];
   connected: boolean;
   connectedAt?: string | null;
+  managedByEnvironment?: boolean;
 }
 
 export function ConnectionCard({
@@ -35,6 +37,7 @@ export function ConnectionCard({
   fields,
   connected,
   connectedAt,
+  managedByEnvironment = false,
 }: Props) {
   const [open, setOpen] = useState(false);
   const [values, setValues] = useState<Record<string, string>>({});
@@ -43,7 +46,9 @@ export function ConnectionCard({
 
   function submit() {
     setError(null);
-    const missing = fields.find((f) => !values[f.key]?.trim());
+    const missing = fields.find(
+      (f) => f.required !== false && !values[f.key]?.trim(),
+    );
     if (missing) {
       setError(`Falta completar ${missing.label}.`);
       return;
@@ -86,14 +91,14 @@ export function ConnectionCard({
             {connected && (
               <span className="inline-flex items-center gap-1 text-xs text-emerald-700 dark:text-emerald-400 font-medium">
                 <Check className="size-3" />
-                Conectado
+                {managedByEnvironment ? "Configurado por .env" : "Conectado"}
               </span>
             )}
           </div>
           <p className="text-sm text-zinc-600 dark:text-zinc-400 leading-snug mt-0.5">
             {description}
           </p>
-          {connected && connectedAt && (
+          {connected && connectedAt && !managedByEnvironment && (
             <p className="text-[11px] text-zinc-500 mt-1">
               desde {new Date(connectedAt).toLocaleDateString("es-AR")}
             </p>
@@ -103,7 +108,7 @@ export function ConnectionCard({
 
       {!open && (
         <div className="flex gap-2">
-          {connected ? (
+          {connected && !managedByEnvironment ? (
             <button
               type="button"
               onClick={disconnect}
@@ -113,7 +118,7 @@ export function ConnectionCard({
               <Trash2 className="size-4" />
               Desconectar
             </button>
-          ) : (
+          ) : !connected ? (
             <button
               type="button"
               onClick={() => setOpen(true)}
@@ -122,7 +127,7 @@ export function ConnectionCard({
               <Plug className="size-4" />
               Conectar
             </button>
-          )}
+          ) : null}
         </div>
       )}
 
@@ -137,6 +142,7 @@ export function ConnectionCard({
                 type={f.type ?? "text"}
                 placeholder={f.placeholder}
                 value={values[f.key] ?? ""}
+                required={f.required !== false}
                 onChange={(e) =>
                   setValues((prev) => ({ ...prev, [f.key]: e.target.value }))
                 }

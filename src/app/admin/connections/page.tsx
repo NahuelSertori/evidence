@@ -53,13 +53,21 @@ const PROVIDERS: ProviderDef[] = [
       {
         key: "api_key",
         label: "API Key",
-        helper: "trello.com/app-key",
+        helper: "Desde trello.com/power-ups/admin → API Key.",
       },
       {
         key: "token",
         label: "Token",
         type: "password",
         helper: "Token con scope read/write sobre los boards.",
+      },
+      {
+        key: "board_id",
+        label: "Tablero predeterminado",
+        placeholder: "ID, nombre, shortLink o URL",
+        helper:
+          "Opcional. Evita que el agente pregunte qué tablero usar cuando hay varios.",
+        required: false,
       },
     ],
   },
@@ -103,6 +111,9 @@ const PROVIDERS: ProviderDef[] = [
 export default async function ConnectionsPage() {
   const integrations = await listIntegrations().catch(() => []);
   const connectedMap = new Map(integrations.map((i) => [i.provider, i]));
+  const trelloFromEnvironment = Boolean(
+    process.env.TRELLO_API_KEY && process.env.TRELLO_TOKEN,
+  );
 
   return (
     <div className="max-w-4xl mx-auto px-6 py-8 flex flex-col gap-6">
@@ -119,6 +130,8 @@ export default async function ConnectionsPage() {
       <section className="grid sm:grid-cols-2 gap-3">
         {PROVIDERS.map((p) => {
           const conn = connectedMap.get(p.provider);
+          const managedByEnvironment =
+            p.provider === "trello" && trelloFromEnvironment;
           return (
             <ConnectionCard
               key={p.provider}
@@ -127,8 +140,9 @@ export default async function ConnectionsPage() {
               description={p.description}
               emoji={p.emoji}
               fields={p.fields}
-              connected={!!conn}
+              connected={managedByEnvironment || !!conn}
               connectedAt={conn?.connected_at}
+              managedByEnvironment={managedByEnvironment}
             />
           );
         })}
